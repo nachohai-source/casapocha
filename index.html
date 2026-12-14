@@ -72,4 +72,1601 @@
         <div id="login-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium"></div>
 
         <button type="submit" class="w-full py-3 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 shadow-sm">
-          <svg class="w-4 h-4" viewBox="0
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
+            <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
+            <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/>
+          </svg>
+          Ingresar con mi cuenta Gmail
+        </button>
+      </form>
+
+      <div class="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between text-xs">
+        <span id="login-cloud-status" class="text-stone-500 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span> Modo Local (Sin nube)
+        </span>
+        <button type="button" onclick="openCloudModal()" class="font-semibold text-stone-900 hover:underline">
+          Configurar Nube (Google Sheets)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP PRINCIPAL (OCULTA HASTA LOGUEARSE) -->
+  <div id="app-container" class="hidden flex-1 flex flex-col">
+    <!-- HEADER -->
+    <header class="bg-white border-b border-stone-200 sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
+          <!-- Marca y Sala -->
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-stone-900 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="home" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="font-bold text-base sm:text-lg text-stone-900 leading-none">Remodelación Casa</h1>
+                <button onclick="openCloudModal()" id="sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  Modo Local (Sin nube)
+                </button>
+              </div>
+              <div class="flex items-center gap-2 mt-1 text-xs text-stone-500">
+                <span>Sala:</span>
+                <span id="header-room" class="font-mono font-bold text-stone-800">CASAPOCHA</span>
+                <button onclick="manualSync()" title="Sincronizar ahora" class="text-stone-400 hover:text-stone-800 transition">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controles Globales -->
+          <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <!-- Cotización USD -->
+            <div class="flex items-center gap-1.5 bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1 text-xs">
+              <span class="text-stone-500 font-medium">1 USD =</span>
+              <input type="number" id="usd-rate-input" value="1200" min="1" step="1" onchange="updateUsdRate(this.value)" class="w-16 font-bold text-stone-900 bg-white border border-stone-200 rounded-lg px-1.5 py-0.5 text-center tabular-nums focus:outline-none focus:border-stone-900">
+              <span class="text-stone-500 font-medium">ARS</span>
+            </div>
+
+            <!-- Moneda de visualización -->
+            <div class="flex items-center bg-stone-100 p-0.5 rounded-xl border border-stone-200 text-xs font-semibold">
+              <button id="btn-curr-ARS" onclick="setDisplayCurrency('ARS')" class="px-2.5 py-1 rounded-lg bg-stone-900 text-white transition">ARS</button>
+              <button id="btn-curr-USD" onclick="setDisplayCurrency('USD')" class="px-2.5 py-1 rounded-lg text-stone-600 hover:text-stone-900 transition">USD</button>
+            </div>
+
+            <!-- Socios -->
+            <button onclick="openPartnersModal()" title="Configurar 4 Socios y Gmail" class="p-2 rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-700 transition">
+              <i data-lucide="users" class="w-4 h-4"></i>
+            </button>
+
+            <!-- Exportar CSV -->
+            <button onclick="exportCSV()" title="Descargar Excel (CSV)" class="p-2 rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-700 transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+            </button>
+
+            <!-- Resetear Sala -->
+            <button onclick="resetAllData()" title="Vaciar todos los datos de la sala" class="p-2 rounded-xl border border-stone-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-stone-700 transition">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+
+            <!-- Perfil Usuario Logueado -->
+            <div class="flex items-center gap-2 pl-2 border-l border-stone-200">
+              <div class="text-right hidden sm:block">
+                <div id="user-display-name" class="text-xs font-bold text-stone-900 leading-tight">Usuario</div>
+                <div id="user-display-email" class="text-[11px] text-stone-500 leading-tight">email@gmail.com</div>
+              </div>
+              <button onclick="logout()" title="Cerrar sesión" class="p-2 rounded-xl border border-stone-200 hover:bg-stone-100 text-stone-700 transition">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- NAVEGACIÓN POR PESTAÑAS -->
+        <nav class="flex items-center gap-6 overflow-x-auto text-sm font-medium -mb-px">
+          <button onclick="switchTab('resumen')" id="tab-resumen" class="tab-btn py-3 border-b-2 border-stone-900 text-stone-900 font-semibold whitespace-nowrap">
+            Resumen y Presupuesto
+          </button>
+          <button onclick="switchTab('cargar')" id="tab-cargar" class="tab-btn py-3 border-b-2 border-transparent text-stone-500 hover:text-stone-900 whitespace-nowrap">
+            + Cargar Movimiento
+          </button>
+          <button onclick="switchTab('ventas')" id="tab-ventas" class="tab-btn py-3 border-b-2 border-transparent text-stone-500 hover:text-stone-900 whitespace-nowrap flex items-center gap-1.5">
+            Ingresos / Ventas
+            <span id="badge-ventas-count" class="px-1.5 py-0.2 text-[11px] rounded-full bg-stone-100 text-stone-700 font-bold">0</span>
+          </button>
+          <button onclick="switchTab('diario')" id="tab-diario" class="tab-btn py-3 border-b-2 border-transparent text-stone-500 hover:text-stone-900 whitespace-nowrap">
+            Libro Diario
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex-1 w-full">
+
+      <!-- PESTAÑA 1: RESUMEN Y PRESUPUESTO -->
+      <section id="view-resumen" class="space-y-6">
+
+        <!-- BLOQUE DE PRESUPUESTO INICIAL, AMPLIACIONES Y DESCUENTO DE FONDO COMÚN -->
+        <div class="bg-white rounded-2xl border border-stone-200 p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="px-2 py-0.5 rounded-md bg-stone-900 text-white text-[10px] font-bold uppercase tracking-wider">Plan Financiero</span>
+                <h2 class="text-lg font-bold text-stone-900">Presupuesto de Obra y Cobertura de Socios</h2>
+              </div>
+              <p class="text-xs text-stone-500">El Fondo Común (ingresos y ventas de la casa) resta directamente del Presupuesto Total para reducir lo que deben aportar los 4 socios.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openBudgetModal()" class="px-3.5 py-2 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-semibold text-stone-800 transition flex items-center gap-1.5">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Definir Presupuesto Inicial
+              </button>
+              <button onclick="openExpansionModal()" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-xs font-semibold text-white transition flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Ampliar Presupuesto (No contemplado)
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Cajas de Cascada Presupuestaria -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="p-4 rounded-xl bg-stone-50 border border-stone-200/80">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1">1. Presupuesto Inicial</div>
+              <div id="kpi-initial-budget" class="text-2xl font-extrabold text-stone-900 tabular-nums">$ 0</div>
+              <div id="kpi-initial-budget-sub" class="text-xs text-stone-500 mt-1">Sin presupuesto inicial definido</div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-200/80">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">2. + Ampliaciones</span>
+                <button onclick="toggleExpansionsList()" class="text-[11px] font-semibold text-amber-900 underline">
+                  Ver (<span id="kpi-expansions-count">0</span>)
+                </button>
+              </div>
+              <div id="kpi-expansions-total" class="text-2xl font-extrabold text-amber-900 tabular-nums">+ $ 0</div>
+              <div class="text-xs text-amber-700 mt-1">Remodelaciones no contempladas</div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/80">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 mb-1">3. − Fondo Común (Ventas)</div>
+              <div id="kpi-fc-discount" class="text-2xl font-extrabold text-emerald-700 tabular-nums">− $ 0</div>
+              <div class="text-xs text-emerald-700 mt-1">Descuenta del presupuesto total</div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-stone-900 text-white">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-stone-300 mb-1">4. Presupuesto Neto Socios</div>
+              <div id="kpi-net-budget" class="text-2xl font-extrabold text-white tabular-nums">$ 0</div>
+              <div class="text-xs text-stone-300 mt-1">Bruto Total: <span id="kpi-gross-budget" class="font-semibold text-white">$ 0</span></div>
+            </div>
+          </div>
+
+          <!-- Lista desplegable de ampliaciones -->
+          <div id="expansions-drawer" class="hidden mt-4 pt-4 border-t border-stone-200">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-stone-600 mb-2.5">Detalle de Ampliaciones de Presupuesto</h3>
+            <div id="expansions-list" class="space-y-2 text-xs"></div>
+          </div>
+
+          <!-- Barra de progreso de integración -->
+          <div class="mt-5 pt-4 border-t border-stone-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+              <div class="font-semibold text-stone-700">
+                Avance de Integración del Presupuesto Neto:
+                <span id="budget-progress-pct" class="ml-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">0%</span>
+              </div>
+              <div class="text-stone-600">
+                Integrado por socios: <strong id="budget-contributed-total" class="text-stone-900 tabular-nums">$ 0</strong>
+                <span class="mx-2 text-stone-300">|</span>
+                Resta integrar total: <strong id="budget-remaining-total" class="text-rose-600 tabular-nums">$ 0</strong>
+              </div>
+            </div>
+            <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden">
+              <div id="budget-progress-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 KPIs DE EJECUCIÓN Y FONDO COMÚN -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-stone-500">Gasto Ejecutado Obra</span>
+              <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                <i data-lucide="trending-down" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div id="kpi-expenses" class="text-2xl font-extrabold text-stone-900 tabular-nums">$ 0</div>
+            <div class="text-xs text-stone-500 mt-1"><span id="kpi-expenses-count">0</span> gastos registrados</div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-emerald-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Fondo Común (Ventas)</span>
+              <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="trending-up" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div id="kpi-fc-total" class="text-2xl font-extrabold text-emerald-700 tabular-nums">$ 0</div>
+            <div class="text-xs text-stone-500 mt-1"><span id="kpi-fc-count">0</span> ingresos/ventas al Fondo Común</div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-stone-500">Remanente Presupuesto</span>
+              <span class="w-7 h-7 rounded-lg bg-stone-100 text-stone-700 flex items-center justify-center">
+                <i data-lucide="calculator" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div id="kpi-budget-left" class="text-2xl font-extrabold text-stone-900 tabular-nums">$ 0</div>
+            <div class="text-xs text-stone-500 mt-1">Costo Neto Ejecutado: <span id="kpi-net-cost" class="font-semibold">$ 0</span></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-stone-500">Caja Líquida vs. A Rendir</span>
+              <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
+                <i data-lucide="wallet" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div id="kpi-cash-box" class="text-2xl font-extrabold text-stone-900 tabular-nums">$ 0</div>
+            <div class="text-xs text-amber-700 font-medium mt-1">A rendir por socios: <span id="kpi-debt-fc" class="font-bold tabular-nums">$ 0</span></div>
+          </div>
+        </div>
+
+        <!-- PANEL DE ESTADO DEL FONDO COMÚN -->
+        <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span>
+              <div>
+                <h3 class="font-bold text-sm text-stone-900">Estado del Fondo Común de Ingresos / Ventas</h3>
+                <p class="text-xs text-stone-500 mt-0.5">Todo ingreso o venta va al Fondo Común. Si un socio cobró el dinero en mano, queda registrado cuánto le debe rendir al Fondo Común.</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5 text-xs shrink-0">
+              <div class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200">
+                <div class="text-[10px] font-bold uppercase text-emerald-700">Total Recaudado</div>
+                <div id="fc-panel-total" class="font-extrabold text-emerald-900 text-sm tabular-nums mt-0.5">$ 0</div>
+              </div>
+              <div class="px-3 py-2 rounded-xl bg-stone-50 border border-stone-200">
+                <div class="text-[10px] font-bold uppercase text-stone-500">En Caja Física/Banco</div>
+                <div id="fc-panel-cash" class="font-extrabold text-stone-900 text-sm tabular-nums mt-0.5">$ 0</div>
+              </div>
+              <div class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200">
+                <div class="text-[10px] font-bold uppercase text-amber-800">En Poder de Socios</div>
+                <div id="fc-panel-debt" class="font-extrabold text-amber-900 text-sm tabular-nums mt-0.5">$ 0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CUENTA CORRIENTE DE LOS 4 SOCIOS -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-base font-bold text-stone-900">Cuenta Corriente por Socio (Aportes + Fondo Común)</h3>
+              <p class="text-xs text-stone-500">Detalle de cuánto aportó cada socio, cuánto cobró de ventas y cuánto le resta integrar.</p>
+            </div>
+            <button onclick="openPartnersModal()" class="text-xs font-semibold text-stone-700 hover:text-stone-900 underline">
+              Editar socios / Gmail
+            </button>
+          </div>
+          <div id="partners-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+      </section>
+
+      <!-- PESTAÑA 2: CARGAR MOVIMIENTO -->
+      <section id="view-cargar" class="hidden max-w-2xl mx-auto">
+        <div class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm">
+          <h2 class="text-lg font-bold text-stone-900 mb-1">Registrar Movimiento</h2>
+          <p class="text-xs text-stone-500 mb-5">Cargá un gasto de obra, un ingreso/venta al Fondo Común, un aporte de cuota o una rendición de dinero cobrado.</p>
+
+          <form id="tx-form" onsubmit="saveTransaction(event)" class="space-y-4">
+            <!-- Selector de Tipo -->
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1.5">Tipo de Movimiento</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button type="button" onclick="setTxType('gasto')" id="type-btn-gasto" class="tx-type-btn py-2.5 px-3 rounded-xl border-2 border-stone-900 bg-stone-900 text-white text-xs font-bold transition">
+                  Gasto Obra (−)
+                </button>
+                <button type="button" onclick="setTxType('venta')" id="type-btn-venta" class="tx-type-btn py-2.5 px-3 rounded-xl border border-stone-200 bg-white text-stone-700 text-xs font-semibold hover:bg-stone-50 transition">
+                  Ingreso / Venta (+)
+                </button>
+                <button type="button" onclick="setTxType('aporte')" id="type-btn-aporte" class="tx-type-btn py-2.5 px-3 rounded-xl border border-stone-200 bg-white text-stone-700 text-xs font-semibold hover:bg-stone-50 transition">
+                  Aporte Cuota (+)
+                </button>
+                <button type="button" onclick="setTxType('rendicion')" id="type-btn-rendicion" class="tx-type-btn py-2.5 px-3 rounded-xl border border-stone-200 bg-white text-stone-700 text-xs font-semibold hover:bg-stone-50 transition">
+                  Rendir al FC (⇄)
+                </button>
+              </div>
+              <input type="hidden" id="tx-type" value="gasto">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Fecha</label>
+                <input type="date" id="tx-date" required class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900 focus:outline-none focus:border-stone-900">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Categoría</label>
+                <select id="tx-category" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900 focus:outline-none focus:border-stone-900">
+                  <option value="Materiales">Materiales / Corralón</option>
+                  <option value="Mano de Obra">Mano de Obra / Gremios</option>
+                  <option value="Honorarios / Planos">Honorarios / Arquitectura</option>
+                  <option value="Aberturas / Sanitarios">Aberturas / Sanitarios / Grifería</option>
+                  <option value="Electricidad / Iluminación">Electricidad / Iluminación</option>
+                  <option value="Venta de Elementos">Venta de Elementos / Mobiliario</option>
+                  <option value="Aporte / Rendición">Aporte / Rendición Fondo Común</option>
+                  <option value="Varios">Otros / Varios</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Concepto / Descripción</label>
+              <input type="text" id="tx-desc" required placeholder="Ej: Compra cemento y arena / Venta juego de comedor" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900 focus:outline-none focus:border-stone-900">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Monto</label>
+                <input type="number" id="tx-amount" required min="0.01" step="0.01" placeholder="0.00" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm font-bold text-stone-900 tabular-nums focus:outline-none focus:border-stone-900">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Moneda</label>
+                <select id="tx-currency" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm font-semibold text-stone-900 focus:outline-none focus:border-stone-900">
+                  <option value="ARS">ARS ($)</option>
+                  <option value="USD">USD (US$)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Imputación dinámica según el tipo de movimiento -->
+            <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-3">
+              <div>
+                <label id="tx-actor-label" class="block text-xs font-bold text-stone-800 mb-1">¿Quién pagó este gasto?</label>
+                <select id="tx-actor" class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-sm text-stone-900 focus:outline-none focus:border-stone-900"></select>
+              </div>
+              <p id="tx-actor-help" class="text-[11px] text-stone-500">
+                Si lo pagó un socio de su bolsillo, se computa como aporte realizado a su favor. Si se pagó con plata de la Caja Común, se descuenta del efectivo disponible en caja.
+              </p>
+            </div>
+
+            <div class="pt-2 flex items-center justify-end gap-3">
+              <button type="button" onclick="switchTab('resumen')" class="px-4 py-2.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-50">
+                Cancelar
+              </button>
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-xs font-semibold text-white transition shadow-sm">
+                Guardar Movimiento
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 3: INGRESOS / VENTAS (CATÁLOGO E HISTORIAL DE VENTAS) -->
+      <section id="view-ventas" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-stone-200 p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-lg font-bold text-stone-900">Inventario de Ingresos / Ventas de la Casa</h2>
+              <p class="text-xs text-stone-500">Listá muebles, aberturas o elementos a vender. Al marcar como vendido, el dinero ingresa al Fondo Común y se registra qué socio lo cobró.</p>
+            </div>
+            <button onclick="openItemModal()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition flex items-center gap-1.5 shrink-0">
+              <i data-lucide="plus" class="w-4 h-4"></i> Nuevo Artículo / Venta
+            </button>
+          </div>
+
+          <div id="items-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 4: LIBRO DIARIO -->
+      <section id="view-diario" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-stone-900">Libro Diario de Movimientos</h2>
+              <p class="text-xs text-stone-500">Historial completo auditado con usuario Gmail y fecha de carga.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="filter-type" onchange="renderLedger()" class="px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium text-stone-700">
+                <option value="all">Todos los tipos</option>
+                <option value="gasto">Solo Gastos</option>
+                <option value="venta">Solo Ingresos / Ventas</option>
+                <option value="aporte">Solo Aportes Cuota</option>
+                <option value="rendicion">Solo Rendiciones FC</option>
+              </select>
+              <select id="filter-partner" onchange="renderLedger()" class="px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium text-stone-700">
+                <option value="all">Todos los responsables</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-stone-200 text-[11px] uppercase tracking-wider text-stone-500">
+                  <th class="py-3 px-3">Fecha</th>
+                  <th class="py-3 px-3">Tipo</th>
+                  <th class="py-3 px-3">Concepto</th>
+                  <th class="py-3 px-3">Responsable / Imputación</th>
+                  <th class="py-3 px-3 text-right">Monto Original</th>
+                  <th class="py-3 px-3 text-right">Equivalente</th>
+                  <th class="py-3 px-3 text-center">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-body" class="divide-y divide-stone-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL: DEFINIR PRESUPUESTO INICIAL -->
+  <div id="modal-budget" class="hidden fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-stone-200 max-w-md w-full p-6 shadow-xl">
+      <h3 class="text-base font-bold text-stone-900 mb-1">Definir Presupuesto Inicial de Obra</h3>
+      <p class="text-xs text-stone-500 mb-4">Este monto base se repartirá según el porcentaje de cada socio, descontando lo recaudado en el Fondo Común.</p>
+      <form onsubmit="saveInitialBudget(event)" class="space-y-4">
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Monto Inicial</label>
+            <input type="number" id="input-initial-budget" required min="0" step="0.01" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm font-bold text-stone-900">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Moneda</label>
+            <select id="input-initial-currency" class="w-full px-3 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm font-semibold text-stone-900">
+              <option value="ARS">ARS</option>
+              <option value="USD">USD</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-budget')" class="px-4 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-semibold">Guardar Presupuesto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: AMPLIAR PRESUPUESTO (NO CONTEMPLADO) -->
+  <div id="modal-expansion" class="hidden fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-stone-200 max-w-md w-full p-6 shadow-xl">
+      <h3 class="text-base font-bold text-stone-900 mb-1">Ampliar Presupuesto (Remodelación no contemplada)</h3>
+      <p class="text-xs text-stone-500 mb-4">Sumá partidas adicionales que surgieron durante la obra. Se sumarán al presupuesto a cubrir por los socios.</p>
+      <form onsubmit="saveExpansion(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Fecha</label>
+          <input type="date" id="exp-date" required class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Motivo / Detalle del adicional</label>
+          <input type="text" id="exp-desc" required placeholder="Ej: Cambio completo de cañerías de gas" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900">
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Monto Adicional</label>
+            <input type="number" id="exp-amount" required min="0.01" step="0.01" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm font-bold text-stone-900">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Moneda</label>
+            <select id="exp-currency" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm font-semibold text-stone-900">
+              <option value="ARS">ARS</option>
+              <option value="USD">USD</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-expansion')" class="px-4 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-semibold">Agregar Ampliación</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURAR 4 SOCIOS Y GMAIL -->
+  <div id="modal-partners" class="hidden fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-stone-200 max-w-xl w-full p-6 shadow-xl my-auto">
+      <h3 class="text-base font-bold text-stone-900 mb-1">Configurar los 4 Socios, Participación y Gmail</h3>
+      <p class="text-xs text-stone-500 mb-4">Asigná el nombre, porcentaje de participación (deben sumar 100%) y el correo Gmail de cada socio.</p>
+      <form onsubmit="savePartners(event)" class="space-y-3">
+        <div id="partners-modal-rows" class="space-y-3"></div>
+        <div id="partners-pct-warning" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+          Los porcentajes deben sumar exactamente 100%.
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" onclick="closeModal('modal-partners')" class="px-4 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-semibold">Guardar Socios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVO ARTÍCULO / VENTA -->
+  <div id="modal-item" class="hidden fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-stone-200 max-w-md w-full p-6 shadow-xl">
+      <h3 class="text-base font-bold text-stone-900 mb-1">Agregar Artículo / Venta de la Casa</h3>
+      <p class="text-xs text-stone-500 mb-4">Si ya está vendido, se registrará automáticamente como ingreso al Fondo Común.</p>
+      <form onsubmit="saveCatalogItem(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Nombre del Elemento</label>
+          <input type="text" id="item-name" required placeholder="Ej: Araña de bronce 6 luces / Puerta cedro" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900">
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Valor Estimado / Venta</label>
+            <input type="number" id="item-price" required min="1" step="0.01" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm font-bold text-stone-900">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Moneda</label>
+            <select id="item-currency" class="w-full px-3 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm font-semibold text-stone-900">
+              <option value="ARS">ARS</option>
+              <option value="USD">USD</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Estado</label>
+          <select id="item-status" onchange="toggleItemBuyerField()" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm font-semibold text-stone-900">
+            <option value="disponible">Disponible para la venta</option>
+            <option value="reservado">Reservado / Señado</option>
+            <option value="vendido">Vendido (Ingresar al Fondo Común ahora)</option>
+          </select>
+        </div>
+        <div id="item-collector-wrapper" class="hidden">
+          <label class="block text-xs font-semibold text-stone-700 mb-1">¿Quién recibió el dinero de la venta?</label>
+          <select id="item-collector" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900"></select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-item')" class="px-4 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: REGISTRAR VENTA DE UN ARTÍCULO EXISTENTE -->
+  <div id="modal-sell-item" class="hidden fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-stone-200 max-w-md w-full p-6 shadow-xl">
+      <h3 class="text-base font-bold text-stone-900 mb-1">Confirmar Venta al Fondo Común</h3>
+      <p id="sell-item-title" class="text-xs text-stone-600 font-semibold mb-4"></p>
+      <form onsubmit="confirmSellItem(event)" class="space-y-4">
+        <input type="hidden" id="sell-item-id">
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Monto Final Cobrado</label>
+            <input type="number" id="sell-item-amount" required min="0.01" step="0.01" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm font-bold text-stone-900">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Moneda</label>
+            <select id="sell-item-currency" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm font-semibold text-stone-900">
+              <option value="ARS">ARS</option>
+              <option value="USD">USD</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">¿Quién recibió el dinero?</label>
+          <select id="sell-item-collector" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900"></select>
+          <p class="text-[11px] text-stone-500 mt-1">Si lo cobró un socio en mano, quedará registrado como deuda de ese socio hacia el Fondo Común hasta que lo rinda.</p>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-sell-item')" class="px-4 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">Ingresar al Fondo Común</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SINCRONIZACIÓN EN LA NUBE (GOOGLE APPS SCRIPT / GOOGLE SHEETS) -->
+  <div id="modal-cloud" class="hidden fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-stone-200 max-w-xl w-full p-6 shadow-xl my-auto">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-base font-bold text-stone-900">Sincronización Compartida entre los 4 Socios</h3>
+        <button onclick="closeModal('modal-cloud')" class="text-stone-400 hover:text-stone-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-xs text-stone-600 mb-4">Para que los 4 socios vean los mismos números en tiempo real desde sus celulares y PC, pegá la URL de tu Web App de Google Apps Script conectada a una planilla de Google Sheets:</p>
+
+      <div class="space-y-3 mb-4">
+        <label class="block text-xs font-bold text-stone-800">URL del Script de Google (Apps Script Web App)</label>
+        <input type="url" id="cloud-url-input" placeholder="https://script.google.com/macros/s/..../exec" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-mono text-stone-900">
+        <div class="flex items-center gap-2">
+          <button onclick="saveCloudUrl()" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800">
+            Conectar y Sincronizar
+          </button>
+          <button onclick="disconnectCloud()" class="px-4 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-50">
+            Usar solo Modo Local
+          </button>
+        </div>
+      </div>
+
+      <details class="bg-stone-50 border border-stone-200 rounded-xl p-3 text-xs">
+        <summary class="font-bold text-stone-800 cursor-pointer">¿Cómo crear la URL en Google Sheets en 2 minutos? (Ver código)</summary>
+        <ol class="list-decimal list-inside space-y-1 text-stone-600 mt-2 mb-2">
+          <li>Creá una hoja nueva en Google Sheets y abrí <strong>Extensiones → Apps Script</strong>.</li>
+          <li>Borrá el código que aparece y pegá el siguiente bloque:</li>
+        </ol>
+        <pre class="bg-stone-900 text-stone-100 p-2.5 rounded-lg overflow-x-auto text-[11px] font-mono select-all">function doGet(e) {
+  var room = e.parameter.room || "CASAPOCHA";
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  var data = sheet.getDataRange().getValues();
+  for (var i = 0; i < data.length; i++) {
+    if (data[i][0] == room) {
+      return ContentService.createTextOutput(data[i][1]).setMimeType(ContentService.MimeType.JSON);
+    }
+  }
+  return ContentService.createTextOutput("{}").setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var body = JSON.parse(e.postData.contents);
+  var room = body.room || "CASAPOCHA";
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  var data = sheet.getDataRange().getValues();
+  for (var i = 0; i < data.length; i++) {
+    if (data[i][0] == room) {
+      sheet.getRange(i + 1, 2).setValue(JSON.stringify(body.state));
+      return ContentService.createTextOutput('{"ok":true}').setMimeType(ContentService.MimeType.JSON);
+    }
+  }
+  sheet.appendRow([room, JSON.stringify(body.state)]);
+  return ContentService.createTextOutput('{"ok":true}').setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        <p class="text-stone-600 mt-2">3. Hacé clic en <strong>Implementar → Nueva implementación → Aplicación web</strong>, elegí Acceso: <strong>Cualquier usuario</strong>, copiá la URL generada y pegala arriba.</p>
+      </details>
+    </div>
+  </div>
+
+  <script>
+    // ESTADO GLOBAL INICIAL LIMPIO (SIN DATOS DE EJEMPLO)
+    const DEFAULT_STATE = {
+      usdRate: 1200,
+      displayCurrency: 'ARS',
+      initialBudget: { amount: 0, currency: 'ARS' },
+      expansions: [],
+      partners: [
+        { id: 'p1', name: 'Socio 1', email: '', share: 25 },
+        { id: 'p2', name: 'Socio 2', email: '', share: 25 },
+        { id: 'p3', name: 'Socio 3', email: '', share: 25 },
+        { id: 'p4', name: 'Socio 4', email: '', share: 25 }
+      ],
+      transactions: [],
+      items: []
+    };
+
+    let currentRoom = 'CASAPOCHA';
+    let currentUser = null; // Siempre inicia null para obligar a loguearse
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let cloudUrl = localStorage.getItem('obracuenta_cloud_url') || '';
+
+    // INICIALIZACIÓN
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      // Limpiar cualquier sesión genérica antigua
+      localStorage.removeItem('obracuenta_session');
+      sessionStorage.removeItem('obracuenta_session');
+
+      const savedRoom = localStorage.getItem('obracuenta_last_room');
+      if (savedRoom) document.getElementById('login-room').value = savedRoom;
+
+      const savedEmail = localStorage.getItem('obracuenta_last_email');
+      if (savedEmail && savedEmail !== 'correo@gmail.com') {
+        document.getElementById('login-email').value = savedEmail;
+      }
+
+      const savedName = localStorage.getItem('obracuenta_last_name');
+      if (savedName && savedName !== 'Usuario') {
+        document.getElementById('login-name').value = savedName;
+      }
+
+      updateCloudBadge();
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('tx-date').value = today;
+      document.getElementById('exp-date').value = today;
+    });
+
+    // LOGIN OBLIGATORIO
+    async function handleLogin(e) {
+      e.preventDefault();
+      const room = document.getElementById('login-room').value.trim().toUpperCase().replace(/[^A-Z0-9-_]/g, '') || 'CASAPOCHA';
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const name = document.getElementById('login-name').value.trim();
+      const errBox = document.getElementById('login-error');
+
+      errBox.classList.add('hidden');
+
+      if (!email.includes('@') || email === 'correo@gmail.com') {
+        errBox.textContent = 'Ingresá una dirección de correo Gmail válida.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      currentRoom = room;
+      localStorage.setItem('obracuenta_last_room', room);
+      localStorage.setItem('obracuenta_last_email', email);
+      localStorage.setItem('obracuenta_last_name', name);
+
+      // Cargar datos locales o de nube
+      loadLocalState();
+      if (cloudUrl) {
+        await pullFromCloud();
+      }
+
+      // Verificar si los 4 socios ya tienen correos asignados y restringir si no coincide
+      const assignedEmails = state.partners.map(p => (p.email || '').trim().toLowerCase()).filter(Boolean);
+      if (assignedEmails.length === 4 && !assignedEmails.includes(email)) {
+        errBox.textContent = 'Acceso denegado: los 4 cupos de socios de esta sala ya están asignados a otras cuentas Gmail.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      // Vincular automáticamente al socio si coincide su email o si hay un hueco libre sin asignar
+      let matchedPartner = state.partners.find(p => (p.email || '').trim().toLowerCase() === email);
+      if (!matchedPartner) {
+        const emptySlot = state.partners.find(p => !(p.email || '').trim());
+        if (emptySlot) {
+          emptySlot.email = email;
+          if (emptySlot.name.startsWith('Socio ') && name) {
+            emptySlot.name = name;
+          }
+          saveState();
+        }
+      }
+
+      currentUser = { email, name };
+      document.getElementById('header-room').textContent = currentRoom;
+      document.getElementById('user-display-name').textContent = name;
+      document.getElementById('user-display-email').textContent = email;
+
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-container').classList.remove('hidden');
+      renderAll();
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('app-container').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    // PERSISTENCIA LOCAL Y NUBE
+    function getStorageKey() {
+      return `obracuenta_data_${currentRoom}`;
+    }
+
+    function loadLocalState() {
+      const raw = localStorage.getItem(getStorageKey());
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
+        } catch (err) {
+          state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      } else {
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    async function saveState() {
+      localStorage.setItem(getStorageKey(), JSON.stringify(state));
+      if (cloudUrl) {
+        try {
+          await fetch(cloudUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ room: currentRoom, state })
+          });
+        } catch (err) {
+          console.error('Error sincronizando con la nube:', err);
+        }
+      }
+    }
+
+    async function pullFromCloud() {
+      if (!cloudUrl) return;
+      try {
+        const res = await fetch(`${cloudUrl}?room=${encodeURIComponent(currentRoom)}`);
+        const data = await res.json();
+        if (data && data.partners) {
+          state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...data };
+          localStorage.setItem(getStorageKey(), JSON.stringify(state));
+        }
+      } catch (err) {
+        console.error('Error descargando datos de la nube:', err);
+      }
+    }
+
+    async function manualSync() {
+      if (!cloudUrl) {
+        openCloudModal();
+        return;
+      }
+      await pullFromCloud();
+      renderAll();
+    }
+
+    function openCloudModal() {
+      document.getElementById('cloud-url-input').value = cloudUrl;
+      document.getElementById('modal-cloud').classList.remove('hidden');
+    }
+
+    async function saveCloudUrl() {
+      const url = document.getElementById('cloud-url-input').value.trim();
+      cloudUrl = url;
+      localStorage.setItem('obracuenta_cloud_url', url);
+      updateCloudBadge();
+      closeModal('modal-cloud');
+      if (url && currentUser) {
+        await pullFromCloud();
+        renderAll();
+      }
+    }
+
+    function disconnectCloud() {
+      cloudUrl = '';
+      localStorage.removeItem('obracuenta_cloud_url');
+      updateCloudBadge();
+      closeModal('modal-cloud');
+    }
+
+    function updateCloudBadge() {
+      const badge = document.getElementById('sync-badge');
+      const loginStatus = document.getElementById('login-cloud-status');
+      if (cloudUrl) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Nube Conectada';
+        if (loginStatus) {
+          loginStatus.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Nube Conectada (Google Sheets)';
+        }
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Modo Local (Sin nube)';
+        if (loginStatus) {
+          loginStatus.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Modo Local (Sin nube)';
+        }
+      }
+    }
+
+    // CONVERSIÓN Y FORMATO DE MONEDA
+    function toDisplay(amount, currency) {
+      const rate = Number(state.usdRate) || 1200;
+      if (currency === state.displayCurrency) return Number(amount) || 0;
+      if (currency === 'USD' && state.displayCurrency === 'ARS') return (Number(amount) || 0) * rate;
+      if (currency === 'ARS' && state.displayCurrency === 'USD') return (Number(amount) || 0) / rate;
+      return Number(amount) || 0;
+    }
+
+    function fmt(amount) {
+      const val = Number(amount) || 0;
+      const prefix = state.displayCurrency === 'USD' ? 'US$ ' : '$ ';
+      return prefix + val.toLocaleString('es-AR', {
+        minimumFractionDigits: state.displayCurrency === 'USD' ? 2 : 0,
+        maximumFractionDigits: state.displayCurrency === 'USD' ? 2 : 0
+      });
+    }
+
+    function fmtOriginal(amount, currency) {
+      const val = Number(amount) || 0;
+      const prefix = currency === 'USD' ? 'US$ ' : '$ ';
+      return prefix + val.toLocaleString('es-AR', {
+        minimumFractionDigits: currency === 'USD' ? 2 : 0,
+        maximumFractionDigits: currency === 'USD' ? 2 : 0
+      });
+    }
+
+    function updateUsdRate(val) {
+      const num = parseFloat(val);
+      if (num > 0) {
+        state.usdRate = num;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function setDisplayCurrency(curr) {
+      state.displayCurrency = curr;
+      saveState();
+      renderAll();
+    }
+
+    // CÁLCULOS FINANCIEROS PRINCIPALES
+    function calculateMetrics() {
+      const initialBudget = toDisplay(state.initialBudget.amount, state.initialBudget.currency);
+      const expansionsTotal = state.expansions.reduce((acc, ex) => acc + toDisplay(ex.amount, ex.currency), 0);
+      const grossBudget = initialBudget + expansionsTotal;
+
+      let totalExpenses = 0;
+      let expensesCount = 0;
+      let fcTotal = 0;
+      let fcCount = 0;
+      let cashBox = 0;
+
+      const partnerStats = {};
+      state.partners.forEach(p => {
+        partnerStats[p.id] = {
+          ...p,
+          expensesPaid: 0,
+          directContributions: 0,
+          salesCollected: 0,
+          fcRendered: 0,
+          debtToFC: 0,
+          totalContributed: 0,
+          targetQuota: 0,
+          remainingQuota: 0,
+          totalRemaining: 0
+        };
+      });
+
+      state.transactions.forEach(tx => {
+        const val = toDisplay(tx.amount, tx.currency);
+
+        if (tx.type === 'gasto') {
+          totalExpenses += val;
+          expensesCount++;
+          if (tx.actor === 'caja') {
+            cashBox -= val;
+          } else if (partnerStats[tx.actor]) {
+            partnerStats[tx.actor].expensesPaid += val;
+          }
+        } else if (tx.type === 'venta') {
+          fcTotal += val;
+          fcCount++;
+          if (tx.actor === 'caja') {
+            cashBox += val;
+          } else if (partnerStats[tx.actor]) {
+            partnerStats[tx.actor].salesCollected += val;
+          }
+        } else if (tx.type === 'aporte') {
+          cashBox += val;
+          if (partnerStats[tx.actor]) {
+            partnerStats[tx.actor].directContributions += val;
+          }
+        } else if (tx.type === 'rendicion') {
+          cashBox += val;
+          if (partnerStats[tx.actor]) {
+            partnerStats[tx.actor].fcRendered += val;
+          }
+        }
+      });
+
+      const netBudget = Math.max(0, grossBudget - fcTotal);
+      let totalDebtToFC = 0;
+      let totalContributedAllPartners = 0;
+
+      Object.values(partnerStats).forEach(ps => {
+        ps.debtToFC = Math.max(0, ps.salesCollected - ps.fcRendered);
+        totalDebtToFC += ps.debtToFC;
+
+        ps.totalContributed = ps.expensesPaid + ps.directContributions;
+        totalContributedAllPartners += ps.totalContributed;
+
+        ps.targetQuota = netBudget * (ps.share / 100);
+        ps.remainingQuota = Math.max(0, ps.targetQuota - ps.totalContributed);
+        ps.totalRemaining = ps.remainingQuota + ps.debtToFC;
+      });
+
+      const netExecutedCost = totalExpenses - fcTotal;
+      const budgetLeft = grossBudget - totalExpenses;
+      const progressPct = netBudget > 0 ? Math.min(100, Math.round((totalContributedAllPartners / netBudget) * 100)) : 0;
+
+      return {
+        initialBudget,
+        expansionsTotal,
+        grossBudget,
+        netBudget,
+        totalExpenses,
+        expensesCount,
+        fcTotal,
+        fcCount,
+        cashBox,
+        totalDebtToFC,
+        fcInCash: Math.max(0, fcTotal - totalDebtToFC),
+        netExecutedCost,
+        budgetLeft,
+        totalContributedAllPartners,
+        remainingBudgetAllPartners: Math.max(0, netBudget - totalContributedAllPartners),
+        progressPct,
+        partnerStats: Object.values(partnerStats)
+      };
+    }
+
+    // RENDERIZADO GENERAL
+    function renderAll() {
+      document.getElementById('usd-rate-input').value = state.usdRate;
+      document.getElementById('btn-curr-ARS').className = state.displayCurrency === 'ARS'
+        ? 'px-2.5 py-1 rounded-lg bg-stone-900 text-white transition'
+        : 'px-2.5 py-1 rounded-lg text-stone-600 hover:text-stone-900 transition';
+      document.getElementById('btn-curr-USD').className = state.displayCurrency === 'USD'
+        ? 'px-2.5 py-1 rounded-lg bg-stone-900 text-white transition'
+        : 'px-2.5 py-1 rounded-lg text-stone-600 hover:text-stone-900 transition';
+
+      const m = calculateMetrics();
+
+      document.getElementById('kpi-initial-budget').textContent = fmt(m.initialBudget);
+      document.getElementById('kpi-initial-budget-sub').textContent = state.initialBudget.amount > 0
+        ? `Base original: ${fmtOriginal(state.initialBudget.amount, state.initialBudget.currency)}`
+        : 'Sin presupuesto inicial definido';
+
+      document.getElementById('kpi-expansions-count').textContent = state.expansions.length;
+      document.getElementById('kpi-expansions-total').textContent = `+ ${fmt(m.expansionsTotal)}`;
+      document.getElementById('kpi-fc-discount').textContent = `− ${fmt(m.fcTotal)}`;
+      document.getElementById('kpi-net-budget').textContent = fmt(m.netBudget);
+      document.getElementById('kpi-gross-budget').textContent = fmt(m.grossBudget);
+
+      document.getElementById('budget-progress-pct').textContent = `${m.progressPct}%`;
+      document.getElementById('budget-contributed-total').textContent = fmt(m.totalContributedAllPartners);
+      document.getElementById('budget-remaining-total').textContent = fmt(m.remainingBudgetAllPartners);
+      document.getElementById('budget-progress-bar').style.width = `${m.progressPct}%`;
+
+      document.getElementById('kpi-expenses').textContent = fmt(m.totalExpenses);
+      document.getElementById('kpi-expenses-count').textContent = m.expensesCount;
+      document.getElementById('kpi-fc-total').textContent = fmt(m.fcTotal);
+      document.getElementById('kpi-fc-count').textContent = m.fcCount;
+      document.getElementById('kpi-budget-left').textContent = fmt(m.budgetLeft);
+      document.getElementById('kpi-net-cost').textContent = fmt(m.netExecutedCost);
+      document.getElementById('kpi-cash-box').textContent = fmt(m.cashBox);
+      document.getElementById('kpi-debt-fc').textContent = fmt(m.totalDebtToFC);
+
+      document.getElementById('fc-panel-total').textContent = fmt(m.fcTotal);
+      document.getElementById('fc-panel-cash').textContent = fmt(m.fcInCash);
+      document.getElementById('fc-panel-debt').textContent = fmt(m.totalDebtToFC);
+
+      renderExpansions();
+      renderPartnersCards(m.partnerStats);
+      populateActorSelects();
+      renderItems();
+      renderLedger();
+      lucide.createIcons();
+    }
+
+    function renderExpansions() {
+      const list = document.getElementById('expansions-list');
+      if (state.expansions.length === 0) {
+        list.innerHTML = '<p class="text-stone-400 italic">No hay ampliaciones de presupuesto cargadas.</p>';
+        return;
+      }
+      list.innerHTML = state.expansions.map(ex => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50/50 border border-amber-200/70">
+          <div>
+            <span class="font-bold text-stone-900">${ex.desc}</span>
+            <span class="text-stone-500 ml-2">(${ex.date})</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="font-bold text-amber-900 tabular-nums">+ ${fmt(toDisplay(ex.amount, ex.currency))}</span>
+            <button onclick="deleteExpansion('${ex.id}')" class="text-stone-400 hover:text-rose-600" title="Eliminar ampliación">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderPartnersCards(partnerStats) {
+      const grid = document.getElementById('partners-grid');
+      grid.innerHTML = partnerStats.map(p => {
+        const isMe = currentUser && p.email && p.email.toLowerCase() === currentUser.email.toLowerCase();
+        return `
+          <div class="bg-white rounded-2xl border ${isMe ? 'border-stone-900 ring-1 ring-stone-900' : 'border-stone-200'} p-5 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h4 class="font-bold text-base text-stone-900">${p.name}</h4>
+                    <span class="px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 text-[11px] font-bold">${p.share}%</span>
+                    ${isMe ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">● Tú</span>' : ''}
+                  </div>
+                  <div class="text-xs text-stone-400 mt-0.5">${p.email || 'Sin Gmail asignado'}</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Resta Integrar Total</div>
+                  <div class="text-lg font-extrabold ${p.totalRemaining > 0 ? 'text-rose-600' : 'text-emerald-600'} tabular-nums">
+                    ${fmt(p.totalRemaining)}
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-2 text-xs border-t border-stone-100 pt-3">
+                <div class="flex justify-between">
+                  <span class="text-stone-500">Cuota Presupuesto Neto (${p.share}%):</span>
+                  <span class="font-semibold text-stone-900 tabular-nums">${fmt(p.targetQuota)}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-stone-500">Aportado (Gastos + Cuotas):</span>
+                  <span class="font-semibold text-emerald-700 tabular-nums">${fmt(p.totalContributed)}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-stone-500">Resta aportar de presupuesto:</span>
+                  <span class="font-bold ${p.remainingQuota > 0 ? 'text-stone-900' : 'text-emerald-600'} tabular-nums">${fmt(p.remainingQuota)}</span>
+                </div>
+                <div class="flex justify-between pt-1.5 border-t border-dashed border-stone-200">
+                  <span class="text-amber-800 font-medium">Deuda al Fondo Común (ventas cobradas):</span>
+                  <span class="font-bold ${p.debtToFC > 0 ? 'text-amber-700' : 'text-stone-400'} tabular-nums">${fmt(p.debtToFC)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-stone-100 flex flex-wrap gap-2">
+              <button onclick="quickPrefillTx('aporte', '${p.id}', ${p.remainingQuota})" class="flex-1 py-2 px-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold transition">
+                + Aportar Cuota
+              </button>
+              ${p.debtToFC > 0 ? `
+                <button onclick="quickPrefillTx('rendicion', '${p.id}', ${p.debtToFC})" class="flex-1 py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition">
+                  Rendir FC (${fmt(p.debtToFC)})
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // FORMULARIO DE MOVIMIENTOS
+    function setTxType(type) {
+      document.getElementById('tx-type').value = type;
+      document.querySelectorAll('.tx-type-btn').forEach(btn => {
+        btn.className = 'tx-type-btn py-2.5 px-3 rounded-xl border border-stone-200 bg-white text-stone-700 text-xs font-semibold hover:bg-stone-50 transition';
+      });
+      const activeBtn = document.getElementById(`type-btn-${type}`);
+      if (activeBtn) {
+        activeBtn.className = 'tx-type-btn py-2.5 px-3 rounded-xl border-2 border-stone-900 bg-stone-900 text-white text-xs font-bold transition';
+      }
+
+      const label = document.getElementById('tx-actor-label');
+      const help = document.getElementById('tx-actor-help');
+      populateActorSelects();
+
+      if (type === 'gasto') {
+        label.textContent = '¿Quién pagó este gasto?';
+        help.textContent = 'Si lo pagó un socio de su bolsillo, suma como aporte realizado a su favor. Si se pagó con plata de Caja Común, se descuenta del efectivo disponible.';
+      } else if (type === 'venta') {
+        label.textContent = '¿Quién recibió el dinero de esta venta / ingreso?';
+        help.textContent = 'Todo el ingreso suma al Fondo Común y descuenta del presupuesto. Si lo cobró un socio en mano, queda registrado cuánto le debe al Fondo Común.';
+      } else if (type === 'aporte') {
+        label.textContent = '¿Qué socio realizó este aporte de cuota?';
+        help.textContent = 'El dinero ingresa a la Caja Común y reduce lo que le resta aportar al socio de su cuota de presupuesto.';
+      } else if (type === 'rendicion') {
+        label.textContent = '¿Qué socio está rindiendo dinero cobrado al Fondo Común?';
+        help.textContent = 'Cancela la deuda que tenía el socio por ventas cobradas en mano e ingresa el efectivo a la Caja Común.';
+      }
+    }
+
+    function populateActorSelects() {
+      const txType = document.getElementById('tx-type').value;
+      const actorSelect = document.getElementById('tx-actor');
+      const filterPartner = document.getElementById('filter-partner');
+      const itemCollector = document.getElementById('item-collector');
+      const sellItemCollector = document.getElementById('sell-item-collector');
+
+      const partnerOptions = state.partners.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+      const withCaja = `<option value="caja">Caja / Fondo Común (Directo)</option>${partnerOptions}`;
+
+      if (txType === 'gasto' || txType === 'venta') {
+        actorSelect.innerHTML = withCaja;
+      } else {
+        actorSelect.innerHTML = partnerOptions;
+      }
+
+      if (currentUser) {
+        const me = state.partners.find(p => p.email && p.email.toLowerCase() === currentUser.email.toLowerCase());
+        if (me) actorSelect.value = me.id;
+      }
+
+      if (filterPartner) {
+        const currentFilter = filterPartner.value;
+        filterPartner.innerHTML = `<option value="all">Todos los responsables</option><option value="caja">Caja / Fondo Común</option>${partnerOptions}`;
+        filterPartner.value = currentFilter || 'all';
+      }
+
+      if (itemCollector) itemCollector.innerHTML = withCaja;
+      if (sellItemCollector) sellItemCollector.innerHTML = withCaja;
+    }
+
+    function quickPrefillTx(type, partnerId, suggestedAmountDisplay) {
+      switchTab('cargar');
+      setTxType(type);
+      document.getElementById('tx-actor').value = partnerId;
+      document.getElementById('tx-currency').value = state.displayCurrency;
+      if (suggestedAmountDisplay > 0) {
+        document.getElementById('tx-amount').value = Number(suggestedAmountDisplay.toFixed(2));
+      }
+      document.getElementById('tx-desc').value = type === 'rendicion'
+        ? 'Rendición de ventas cobradas al Fondo Común'
+        : 'Aporte de cuota de presupuesto';
+    }
+
+    function saveTransaction(e) {
+      e.preventDefault();
+      const tx = {
+        id: 'tx_' + Date.now(),
+        type: document.getElementById('tx-type').value,
+        date: document.getElementById('tx-date').value,
+        category: document.getElementById('tx-category').value,
+        desc: document.getElementById('tx-desc').value.trim(),
+        amount: parseFloat(document.getElementById('tx-amount').value),
+        currency: document.getElementById('tx-currency').value,
+        actor: document.getElementById('tx-actor').value,
+        createdByEmail: currentUser ? currentUser.email : '',
+        createdByName: currentUser ? currentUser.name : ''
+      };
+
+      state.transactions.unshift(tx);
+      saveState();
+      document.getElementById('tx-form').reset();
+      document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+      setTxType('gasto');
+      switchTab('resumen');
+      renderAll();
+    }
+
+    function deleteTransaction(id) {
+      if (!confirm('¿Eliminar este movimiento?')) return;
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    // PRESUPUESTO Y AMPLIACIONES
+    function openBudgetModal() {
+      document.getElementById('input-initial-budget').value = state.initialBudget.amount || '';
+      document.getElementById('input-initial-currency').value = state.initialBudget.currency || 'ARS';
+      document.getElementById('modal-budget').classList.remove('hidden');
+    }
+
+    function saveInitialBudget(e) {
+      e.preventDefault();
+      state.initialBudget = {
+        amount: parseFloat(document.getElementById('input-initial-budget').value) || 0,
+        currency: document.getElementById('input-initial-currency').value
+      };
+      saveState();
+      closeModal('modal-budget');
+      renderAll();
+    }
+
+    function openExpansionModal() {
+      document.getElementById('exp-desc').value = '';
+      document.getElementById('exp-amount').value = '';
+      document.getElementById('modal-expansion').classList.remove('hidden');
+    }
+
+    function saveExpansion(e) {
+      e.preventDefault();
+      state.expansions.push({
+        id: 'exp_' + Date.now(),
+        date: document.getElementById('exp-date').value,
+        desc: document.getElementById('exp-desc').value.trim(),
+        amount: parseFloat(document.getElementById('exp-amount').value),
+        currency: document.getElementById('exp-currency').value,
+        createdByEmail: currentUser ? currentUser.email : ''
+      });
+      saveState();
+      closeModal('modal-expansion');
+      renderAll();
+    }
+
+    function deleteExpansion(id) {
+      if (!confirm('¿Eliminar esta ampliación de presupuesto?')) return;
+      state.expansions = state.expansions.filter(ex => ex.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function toggleExpansionsList() {
+      document.getElementById('expansions-drawer').classList.toggle('hidden');
+    }
+
+    // CONFIGURACIÓN DE 4 SOCIOS
+    function openPartnersModal() {
+      const container = document.getElementById('partners-modal-rows');
+      container.innerHTML = state.partners.map((p, idx) => `
+        <div class="grid grid-cols-12 gap-2 items-center p-3 rounded-xl bg-stone-50 border border-stone-200">
+          <div class="col-span-4">
+            <label class="block text-[10px] font-bold text-stone-500">Socio ${idx + 1}</label>
+            <input type="text" id="edit-p-name-${idx}" value="${p.name}" required class="w-full px-2.5 py-1.5 bg-white border border-stone-200 rounded-lg text-xs font-semibold">
+          </div>
+          <div class="col-span-6">
+            <label class="block text-[10px] font-bold text-stone-500">Cuenta Gmail</label>
+            <input type="email" id="edit-p-email-${idx}" value="${p.email || ''}" placeholder="socio${idx + 1}@gmail.com" class="w-full px-2.5 py-1.5 bg-white border border-stone-200 rounded-lg text-xs">
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[10px] font-bold text-stone-500">% Part.</label>
+            <input type="number" id="edit-p-share-${idx}" value="${p.share}" min="0" max="100" step="0.1" required class="w-full px-2 py-1.5 bg-white border border-stone-200 rounded-lg text-xs font-bold text-center">
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('partners-pct-warning').classList.add('hidden');
+      document.getElementById('modal-partners').classList.remove('hidden');
+    }
+
+    function savePartners(e) {
+      e.preventDefault();
+      let totalShare = 0;
+      const updated = state.partners.map((p, idx) => {
+        const name = document.getElementById(`edit-p-name-${idx}`).value.trim() || `Socio ${idx + 1}`;
+        const email = document.getElementById(`edit-p-email-${idx}`).value.trim().toLowerCase();
+        const share = parseFloat(document.getElementById(`edit-p-share-${idx}`).value) || 0;
+        totalShare += share;
+        return { ...p, name, email, share };
+      });
+
+      if (Math.abs(totalShare - 100) > 0.1) {
+        document.getElementById('partners-pct-warning').classList.remove('hidden');
+        return;
+      }
+
+      state.partners = updated;
+      saveState();
+      closeModal('modal-partners');
+      renderAll();
+    }
+
+    // INVENTARIO DE INGRESOS / VENTAS
+    function openItemModal() {
+      document.getElementById('item-name').value = '';
+      document.getElementById('item-price').value = '';
+      document.getElementById('item-status').value = 'disponible';
+      toggleItemBuyerField();
+      document.getElementById('modal-item').classList.remove('hidden');
+    }
+
+    function toggleItemBuyerField() {
+      const status = document.getElementById('item-status').value;
+      const wrapper = document.getElementById('item-collector-wrapper');
+      if (status === 'vendido') {
+        wrapper.classList.remove('hidden');
+      } else {
+        wrapper.classList.add('hidden');
+      }
+    }
+
+    function saveCatalogItem(e) {
+      e.preventDefault();
+      const name = document.getElementById('item-name').value.trim();
+      const price = parseFloat(document.getElementById('item-price').value);
+      const currency = document.getElementById('item-currency').value;
+      const status = document.getElementById('item-status').value;
+      const collector = status === 'vendido' ? document.getElementById('item-collector').value : null;
+
+      const item = {
+        id: 'item_' + Date.now(),
+        name,
+        price,
+        currency,
+        status,
+        collector
+      };
+
+      state.items.unshift(item);
+
+      if (status === 'vendido') {
+        state.transactions.unshift({
+          id: 'tx_' + (Date.now() + 1),
+          type: 'venta',
+          date: new Date().toISOString().split('T')[0],
+          category: 'Venta de Elementos',
+          desc: `Venta: ${name}`,
+          amount: price,
+          currency,
+          actor: collector,
+          createdByEmail: currentUser ? currentUser.email : '',
+          createdByName: currentUser ? currentUser.name : ''
+        });
+      }
+
+      saveState();
+      closeModal('modal-item');
+      renderAll();
+    }
+
+    function openSellItemModal(itemId) {
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+      document.getElementById('sell-item-id').value = item.id;
+      document.getElementById('sell-item-title').textContent = `Artículo: ${item.name}`;
+      document.getElementById('sell-item-amount').value = item.price;
+      document.getElementById('sell-item-currency').value = item.currency;
+      document.getElementById('modal-sell-item').classList.remove('hidden');
+    }
+
+    function confirmSellItem(e) {
+      e.preventDefault();
+      const itemId = document.getElementById('sell-item-id').value;
+      const amount = parseFloat(document.getElementById('sell-item-amount').value);
+      const currency = document.getElementById('sell-item-currency').value;
+      const collector = document.getElementById('sell-item-collector').value;
+
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      item.status = 'vendido';
+      item.price = amount;
+      item.currency = currency;
+      item.collector = collector;
+
+      state.transactions.unshift({
+        id: 'tx_' + Date.now(),
+        type: 'venta',
+        date: new Date().toISOString().split('T')[0],
+        category: 'Venta de Elementos',
+        desc: `Venta: ${item.name}`,
+        amount,
+        currency,
+        actor: collector,
+        createdByEmail: currentUser ? currentUser.email : '',
+        createdByName: currentUser ? currentUser.name : ''
+      });
+
+      saveState();
+      closeModal('modal-sell-item');
+      renderAll();
+    }
+
+    function deleteCatalogItem(id) {
+      if (!confirm('¿Eliminar este artículo del inventario?')) return;
+      state.items = state.items.filter(i => i.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function getActorName(actorId) {
+      if (actorId === 'caja') return 'Caja / Fondo Común';
+      const p = state.partners.find(x => x.id === actorId);
+      return p ? p.name : 'Socio';
+    }
+
+    function renderItems() {
+      document.getElementById('badge-ventas-count').textContent = state.items.length;
+      const grid = document.getElementById('items-grid');
+      if (state.items.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-center py-8 text-xs text-stone-400">No hay artículos cargados todavía. Usá "+ Nuevo Artículo / Venta" para agregar elementos de la casa.</div>';
+        return;
+      }
+
+      grid.innerHTML = state.items.map(item => {
+        const isSold = item.status === 'vendido';
+        const badgeClass = isSold
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : item.status === 'reservado'
+            ? 'bg-amber-50 text-amber-700 border-amber-200'
+            : 'bg-stone-100 text-stone-700 border-stone-200';
+        const statusLabel = isSold ? 'Vendido (En FC)' : item.status === 'reservado' ? 'Reservado' : 'Disponible';
+
+        return `
+          <div class="p-4 rounded-2xl border border-stone-200 bg-stone-50/40 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeClass}">${statusLabel}</span>
+                <button onclick="deleteCatalogItem('${item.id}')" class="text-stone-400 hover:text-rose-600">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <h4 class="font-bold text-sm text-stone-900">${item.name}</h4>
+              <div class="text-lg font-extrabold text-stone-900 tabular-nums mt-1">${fmtOriginal(item.price, item.currency)}</div>
+              ${isSold ? `
+                <div class="mt-2 p-2 rounded-lg bg-amber-50/80 border border-amber-200/80 text-[11px] text-amber-900">
+                  Cobrado por: <strong>${getActorName(item.collector)}</strong>
+                </div>
+              ` : ''}
+            </div>
+            ${!isSold ? `
+              <button onclick="openSellItemModal('${item.id}')" class="mt-4 w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition">
+                Registrar Venta al Fondo Común
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // LIBRO DIARIO
+    function renderLedger() {
+      const fType = document.getElementById('filter-type').value;
+      const fPartner = document.getElementById('filter-partner').value;
+      const tbody = document.getElementById('ledger-body');
+
+      const filtered = state.transactions.filter(tx => {
+        if (fType !== 'all' && tx.type !== fType) return false;
+        if (fPartner !== 'all' && tx.actor !== fPartner) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-stone-400">No hay movimientos registrados para este filtro.</td></tr>';
+        return;
+      }
+
+      const typeLabels = {
+        gasto: { text: 'Gasto Obra', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
+        venta: { text: 'Ingreso / Venta (FC)', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+        aporte: { text: 'Aporte Cuota', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
+        rendicion: { text: 'Rendición al FC', cls: 'bg-amber-50 text-amber-800 border-amber-200' }
+      };
+
+      tbody.innerHTML = filtered.map(tx => {
+        const badge = typeLabels[tx.type] || typeLabels.gasto;
+        const actorName = getActorName(tx.actor);
+        const actorDetail = tx.type === 'venta' && tx.actor !== 'caja'
+          ? `${actorName} (Cobró en mano → Debe rendir al FC)`
+          : actorName;
+
+        return `
+          <tr class="hover:bg-stone-50/80">
+            <td class="py-3 px-3 whitespace-nowrap text-stone-600">${tx.date}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${badge.cls}">${badge.text}</span>
+            </td>
+            <td class="py-3 px-3">
+              <div class="font-semibold text-stone-900">${tx.desc}</div>
+              <div class="text-[11px] text-stone-400">${tx.category}${tx.createdByEmail ? ` • Cargado por ${tx.createdByEmail}` : ''}</div>
+            </td>
+            <td class="py-3 px-3 text-stone-700 font-medium">${actorDetail}</td>
+            <td class="py-3 px-3 text-right font-semibold text-stone-800 tabular-nums whitespace-nowrap">${fmtOriginal(tx.amount, tx.currency)}</td>
+            <td class="py-3 px-3 text-right font-bold text-stone-900 tabular-nums whitespace-nowrap">${fmt(toDisplay(tx.amount, tx.currency))}</td>
+            <td class="py-3 px-3 text-center">
+              <button onclick="deleteTransaction('${tx.id}')" class="text-stone-400 hover:text-rose-600" title="Eliminar">
+                <i data-lucide="trash-2" class="w-4 h-4 inline"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // EXPORTAR CSV
+    function exportCSV() {
+      const headers = ['Fecha', 'Tipo', 'Categoria', 'Concepto', 'Responsable', 'Monto Original', 'Moneda', 'Equivalente (' + state.displayCurrency + ')', 'Cargado Por'];
+      const rows = state.transactions.map(tx => [
+        tx.date,
+        tx.type,
+        `"${(tx.category || '').replace(/"/g, '""')}"`,
+        `"${(tx.desc || '').replace(/"/g, '""')}"`,
+        `"${getActorName(tx.actor)}"`,
+        tx.amount,
+        tx.currency,
+        toDisplay(tx.amount, tx.currency).toFixed(2),
+        tx.createdByEmail || ''
+      ]);
+
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('
+');
+      const link = document.createElement('a');
+      link.setAttribute('href', encodeURI(csvContent));
+      link.setAttribute('download', `ObraCuenta_${currentRoom}_${new Date().toISOString().split('T')[0]}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // RESETEAR SALA
+    function resetAllData() {
+      if (!confirm('¿Estás seguro de borrar TODOS los movimientos, presupuestos y artículos de esta sala para empezar de cero?')) return;
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      renderAll();
+    }
+
+    // UTILIDADES DE NAVEGACIÓN Y MODALES
+    function switchTab(tabName) {
+      ['resumen', 'cargar', 'ventas', 'diario'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.add('hidden');
+        document.getElementById(`tab-${t}`).className = 'tab-btn py-3 border-b-2 border-transparent text-stone-500 hover:text-stone-900 whitespace-nowrap';
+      });
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+      document.getElementById(`tab-${tabName}`).className = 'tab-btn py-3 border-b-2 border-stone-900 text-stone-900 font-semibold whitespace-nowrap';
+      lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
