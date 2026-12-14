@@ -36,7 +36,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- PANTALLA DE LOGIN OBLIGATORIO (GMAIL) -->
+  <!-- PANTALLA DE LOGIN RÁPIDO CON GMAIL -->
   <div id="login-screen" class="fixed inset-0 bg-[#f8f7f4] z-50 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl border border-stone-200 max-w-md w-full p-6 sm:p-8 shadow-xl my-auto">
       <div class="flex items-center gap-3 mb-6">
@@ -46,6 +46,17 @@
         <div>
           <h1 class="text-xl font-bold text-stone-900 leading-tight">Remodelación Casa</h1>
           <p class="text-xs text-stone-500">Acceso exclusivo de socios con cuenta Gmail</p>
+        </div>
+      </div>
+
+      <!-- Cuentas recordadas para ingreso en 1 clic -->
+      <div id="saved-accounts-box" class="hidden mb-4">
+        <label class="block text-xs font-semibold text-stone-700 mb-2">Acceso rápido con tu cuenta guardada</label>
+        <div id="saved-accounts-list" class="space-y-2"></div>
+        <div class="relative flex py-3 items-center">
+          <div class="flex-grow border-t border-stone-200"></div>
+          <span class="flex-shrink mx-3 text-[11px] text-stone-400 uppercase font-semibold">o ingresar otra cuenta</span>
+          <div class="flex-grow border-t border-stone-200"></div>
         </div>
       </div>
 
@@ -60,18 +71,18 @@
           <label class="block text-xs font-semibold text-stone-700 mb-1.5">Tu cuenta de Gmail</label>
           <div class="relative">
             <i data-lucide="mail" class="w-4 h-4 text-stone-400 absolute left-3.5 top-3"></i>
-            <input type="email" id="login-email" required placeholder="tu.correo@gmail.com" class="w-full pl-10 pr-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900 focus:outline-none focus:border-stone-900">
+            <input type="email" id="login-email" autocomplete="email" placeholder="tu.correo@gmail.com" class="w-full pl-10 pr-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900 focus:outline-none focus:border-stone-900">
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-stone-700 mb-1.5">Tu Nombre (para mostrar en los registros)</label>
-          <input type="text" id="login-name" required placeholder="Ej: Ignacio" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900 focus:outline-none focus:border-stone-900">
+          <label class="block text-xs font-semibold text-stone-700 mb-1.5">Tu Nombre <span class="text-stone-400 font-normal">(opcional si ya usaste este Gmail)</span></label>
+          <input type="text" id="login-name" autocomplete="name" placeholder="Se completa solo si ya existe" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-900 focus:outline-none focus:border-stone-900">
         </div>
 
         <div id="login-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium"></div>
 
-        <button type="submit" class="w-full py-3 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 shadow-sm">
+        <button type="submit" class="w-full py-3 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
           <svg class="w-4 h-4" viewBox="0 0 24 24">
             <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
             <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
@@ -555,7 +566,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-stone-700 mb-1">Moneda</label>
-            <select id="exp-currency" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm font-semibold text-stone-900">
+            <select id="exp-currency" class="w-full px-3 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm font-semibold text-stone-900">
               <option value="ARS">ARS</option>
               <option value="USD">USD</option>
             </select>
@@ -723,7 +734,6 @@ function doPost(e) {
   </div>
 
   <script>
-    // ESTADO GLOBAL INICIAL LIMPIO (SIN DATOS DE EJEMPLO)
     const DEFAULT_STATE = {
       usdRate: 1200,
       displayCurrency: 'ARS',
@@ -740,64 +750,146 @@ function doPost(e) {
     };
 
     let currentRoom = 'CASAPOCHA';
-    let currentUser = null; // Siempre inicia null para obligar a loguearse
+    let currentUser = null;
     let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
     let cloudUrl = localStorage.getItem('obracuenta_cloud_url') || '';
 
-    // INICIALIZACIÓN
     document.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
-      // Limpiar cualquier sesión genérica antigua
-      localStorage.removeItem('obracuenta_session');
-      sessionStorage.removeItem('obracuenta_session');
+      if (window.lucide) lucide.createIcons();
 
       const savedRoom = localStorage.getItem('obracuenta_last_room');
-      if (savedRoom) document.getElementById('login-room').value = savedRoom;
-
-      const savedEmail = localStorage.getItem('obracuenta_last_email');
-      if (savedEmail && savedEmail !== 'correo@gmail.com') {
-        document.getElementById('login-email').value = savedEmail;
+      if (savedRoom) {
+        currentRoom = savedRoom;
+        document.getElementById('login-room').value = savedRoom;
       }
 
-      const savedName = localStorage.getItem('obracuenta_last_name');
-      if (savedName && savedName !== 'Usuario') {
-        document.getElementById('login-name').value = savedName;
-      }
+      const emailInput = document.getElementById('login-email');
+      emailInput.addEventListener('input', autofillNameFromKnownAccount);
+      emailInput.addEventListener('change', autofillNameFromKnownAccount);
 
+      renderSavedAccountsQuickLogin();
       updateCloudBadge();
+
       const today = new Date().toISOString().split('T')[0];
       document.getElementById('tx-date').value = today;
       document.getElementById('exp-date').value = today;
     });
 
-    // LOGIN OBLIGATORIO
-    async function handleLogin(e) {
-      e.preventDefault();
-      const room = document.getElementById('login-room').value.trim().toUpperCase().replace(/[^A-Z0-9-_]/g, '') || 'CASAPOCHA';
-      const email = document.getElementById('login-email').value.trim().toLowerCase();
-      const name = document.getElementById('login-name').value.trim();
-      const errBox = document.getElementById('login-error');
+    function getKnownAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem('obracuenta_known_accounts') || '[]');
+      } catch {
+        return [];
+      }
+    }
 
-      errBox.classList.add('hidden');
+    function saveKnownAccount(email, name, room) {
+      const list = getKnownAccounts().filter(acc => acc.email.toLowerCase() !== email.toLowerCase());
+      list.unshift({ email: email.toLowerCase(), name, room });
+      localStorage.setItem('obracuenta_known_accounts', JSON.stringify(list.slice(0, 6)));
+      renderSavedAccountsQuickLogin();
+    }
 
-      if (!email.includes('@') || email === 'correo@gmail.com') {
-        errBox.textContent = 'Ingresá una dirección de correo Gmail válida.';
-        errBox.classList.remove('hidden');
+    function renderSavedAccountsQuickLogin() {
+      const accounts = getKnownAccounts();
+      const box = document.getElementById('saved-accounts-box');
+      const list = document.getElementById('saved-accounts-list');
+
+      if (!accounts.length) {
+        box.classList.add('hidden');
         return;
       }
 
+      box.classList.remove('hidden');
+      list.innerHTML = accounts.map(acc => `
+        <button type="button" onclick="quickLoginAccount('${encodeURIComponent(acc.email)}', '${encodeURIComponent(acc.name)}', '${encodeURIComponent(acc.room || currentRoom)}')" class="w-full flex items-center justify-between p-3 rounded-2xl border border-stone-200 hover:border-stone-900 hover:bg-stone-50 transition text-left cursor-pointer">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-8 h-8 rounded-full bg-stone-900 text-white text-xs font-bold flex items-center justify-center shrink-0">
+              ${(acc.name || acc.email || 'G').charAt(0).toUpperCase()}
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-stone-900 truncate">${acc.name || acc.email}</div>
+              <div class="text-[11px] text-stone-500 truncate">${acc.email} · Sala ${acc.room || 'CASAPOCHA'}</div>
+            </div>
+          </div>
+          <span class="text-xs font-semibold text-stone-700 shrink-0 ml-2">Entrar →</span>
+        </button>
+      `).join('');
+    }
+
+    async function quickLoginAccount(encEmail, encName, encRoom) {
+      const email = decodeURIComponent(encEmail);
+      const name = decodeURIComponent(encName);
+      const room = decodeURIComponent(encRoom);
+      document.getElementById('login-email').value = email;
+      document.getElementById('login-name').value = name;
+      document.getElementById('login-room').value = room;
+      await authenticateUser(room, email, name);
+    }
+
+    function autofillNameFromKnownAccount() {
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const nameInput = document.getElementById('login-name');
+      if (!email) return;
+
+      const known = getKnownAccounts().find(a => a.email.toLowerCase() === email);
+      if (known && known.name && !nameInput.value.trim()) {
+        nameInput.value = known.name;
+      }
+
+      const roomCode = (document.getElementById('login-room').value.trim().toUpperCase().replace(/[^A-Z0-9-_]/g, '') || 'CASAPOCHA');
+      const rawRoom = localStorage.getItem(`obracuenta_data_${roomCode}`);
+      if (rawRoom) {
+        try {
+          const parsed = JSON.parse(rawRoom);
+          const partner = (parsed.partners || []).find(p => (p.email || '').trim().toLowerCase() === email);
+          if (partner && partner.name && !partner.name.startsWith('Socio ') && !nameInput.value.trim()) {
+            nameInput.value = partner.name;
+          }
+        } catch {}
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const room = document.getElementById('login-room').value.trim().toUpperCase().replace(/[^A-Z0-9-_]/g, '') || 'CASAPOCHA';
+      const emailInput = document.getElementById('login-email');
+      const nameInput = document.getElementById('login-name');
+      const errBox = document.getElementById('login-error');
+
+      errBox.classList.add('hidden');
+      autofillNameFromKnownAccount();
+
+      const email = emailInput.value.trim().toLowerCase();
+      let name = nameInput.value.trim();
+
+      if (!email || !email.includes('@') || email === 'correo@gmail.com') {
+        errBox.textContent = 'Ingresá tu dirección de correo Gmail para entrar.';
+        errBox.classList.remove('hidden');
+        emailInput.focus();
+        return;
+      }
+
+      if (!name) {
+        name = email.split('@')[0];
+        nameInput.value = name;
+      }
+
+      await authenticateUser(room, email, name);
+    }
+
+    async function authenticateUser(room, email, name) {
+      const errBox = document.getElementById('login-error');
+      errBox.classList.add('hidden');
+
       currentRoom = room;
       localStorage.setItem('obracuenta_last_room', room);
-      localStorage.setItem('obracuenta_last_email', email);
-      localStorage.setItem('obracuenta_last_name', name);
 
-      // Cargar datos locales o de nube
       loadLocalState();
       if (cloudUrl) {
         await pullFromCloud();
       }
 
-      // Verificar si los 4 socios ya tienen correos asignados y restringir si no coincide
       const assignedEmails = state.partners.map(p => (p.email || '').trim().toLowerCase()).filter(Boolean);
       if (assignedEmails.length === 4 && !assignedEmails.includes(email)) {
         errBox.textContent = 'Acceso denegado: los 4 cupos de socios de esta sala ya están asignados a otras cuentas Gmail.';
@@ -805,7 +897,6 @@ function doPost(e) {
         return;
       }
 
-      // Vincular automáticamente al socio si coincide su email o si hay un hueco libre sin asignar
       let matchedPartner = state.partners.find(p => (p.email || '').trim().toLowerCase() === email);
       if (!matchedPartner) {
         const emptySlot = state.partners.find(p => !(p.email || '').trim());
@@ -816,7 +907,11 @@ function doPost(e) {
           }
           saveState();
         }
+      } else if (matchedPartner.name && !matchedPartner.name.startsWith('Socio ')) {
+        name = matchedPartner.name;
       }
+
+      saveKnownAccount(email, name, room);
 
       currentUser = { email, name };
       document.getElementById('header-room').textContent = currentRoom;
@@ -832,9 +927,9 @@ function doPost(e) {
       currentUser = null;
       document.getElementById('app-container').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
+      renderSavedAccountsQuickLogin();
     }
 
-    // PERSISTENCIA LOCAL Y NUBE
     function getStorageKey() {
       return `obracuenta_data_${currentRoom}`;
     }
@@ -845,7 +940,7 @@ function doPost(e) {
         try {
           const parsed = JSON.parse(raw);
           state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
-        } catch (err) {
+        } catch {
           state = JSON.parse(JSON.stringify(DEFAULT_STATE));
         }
       } else {
@@ -934,7 +1029,6 @@ function doPost(e) {
       }
     }
 
-    // CONVERSIÓN Y FORMATO DE MONEDA
     function toDisplay(amount, currency) {
       const rate = Number(state.usdRate) || 1200;
       if (currency === state.displayCurrency) return Number(amount) || 0;
@@ -976,7 +1070,6 @@ function doPost(e) {
       renderAll();
     }
 
-    // CÁLCULOS FINANCIEROS PRINCIPALES
     function calculateMetrics() {
       const initialBudget = toDisplay(state.initialBudget.amount, state.initialBudget.currency);
       const expansionsTotal = state.expansions.reduce((acc, ex) => acc + toDisplay(ex.amount, ex.currency), 0);
@@ -1077,7 +1170,6 @@ function doPost(e) {
       };
     }
 
-    // RENDERIZADO GENERAL
     function renderAll() {
       document.getElementById('usd-rate-input').value = state.usdRate;
       document.getElementById('btn-curr-ARS').className = state.displayCurrency === 'ARS'
@@ -1123,7 +1215,7 @@ function doPost(e) {
       populateActorSelects();
       renderItems();
       renderLedger();
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function renderExpansions() {
@@ -1207,7 +1299,6 @@ function doPost(e) {
       }).join('');
     }
 
-    // FORMULARIO DE MOVIMIENTOS
     function setTxType(type) {
       document.getElementById('tx-type').value = type;
       document.querySelectorAll('.tx-type-btn').forEach(btn => {
@@ -1312,7 +1403,6 @@ function doPost(e) {
       renderAll();
     }
 
-    // PRESUPUESTO Y AMPLIACIONES
     function openBudgetModal() {
       document.getElementById('input-initial-budget').value = state.initialBudget.amount || '';
       document.getElementById('input-initial-currency').value = state.initialBudget.currency || 'ARS';
@@ -1362,7 +1452,6 @@ function doPost(e) {
       document.getElementById('expansions-drawer').classList.toggle('hidden');
     }
 
-    // CONFIGURACIÓN DE 4 SOCIOS
     function openPartnersModal() {
       const container = document.getElementById('partners-modal-rows');
       container.innerHTML = state.partners.map((p, idx) => `
@@ -1407,7 +1496,6 @@ function doPost(e) {
       renderAll();
     }
 
-    // INVENTARIO DE INGRESOS / VENTAS
     function openItemModal() {
       document.getElementById('item-name').value = '';
       document.getElementById('item-price').value = '';
@@ -1565,7 +1653,6 @@ function doPost(e) {
       }).join('');
     }
 
-    // LIBRO DIARIO
     function renderLedger() {
       const fType = document.getElementById('filter-type').value;
       const fPartner = document.getElementById('filter-partner').value;
@@ -1617,10 +1704,9 @@ function doPost(e) {
           </tr>
         `;
       }).join('');
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
-    // EXPORTAR CSV
     function exportCSV() {
       const headers = ['Fecha', 'Tipo', 'Categoria', 'Concepto', 'Responsable', 'Monto Original', 'Moneda', 'Equivalente (' + state.displayCurrency + ')', 'Cargado Por'];
       const rows = state.transactions.map(tx => [
@@ -1635,8 +1721,7 @@ function doPost(e) {
         tx.createdByEmail || ''
       ]);
 
-      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('
-');
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
       const link = document.createElement('a');
       link.setAttribute('href', encodeURI(csvContent));
       link.setAttribute('download', `ObraCuenta_${currentRoom}_${new Date().toISOString().split('T')[0]}.csv`);
@@ -1645,7 +1730,6 @@ function doPost(e) {
       document.body.removeChild(link);
     }
 
-    // RESETEAR SALA
     function resetAllData() {
       if (!confirm('¿Estás seguro de borrar TODOS los movimientos, presupuestos y artículos de esta sala para empezar de cero?')) return;
       state = JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -1653,7 +1737,6 @@ function doPost(e) {
       renderAll();
     }
 
-    // UTILIDADES DE NAVEGACIÓN Y MODALES
     function switchTab(tabName) {
       ['resumen', 'cargar', 'ventas', 'diario'].forEach(t => {
         document.getElementById(`view-${t}`).classList.add('hidden');
@@ -1661,7 +1744,7 @@ function doPost(e) {
       });
       document.getElementById(`view-${tabName}`).classList.remove('hidden');
       document.getElementById(`tab-${tabName}`).className = 'tab-btn py-3 border-b-2 border-stone-900 text-stone-900 font-semibold whitespace-nowrap';
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function closeModal(id) {
